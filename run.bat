@@ -15,5 +15,5 @@ if not defined BIN (
 )
 
 :build
-"%BIN%javac" -d out -sourcepath ".;stubs" Dungeon.java Player.java Story.java || exit /b 1
+"%BIN%javac" -d out -sourcepath ".;stubs" Dungeon.java Level1.java Player.java Story.java || exit /b 1
 "%BIN%java" -cp out Dungeon

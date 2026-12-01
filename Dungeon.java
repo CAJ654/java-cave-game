@@ -106,6 +106,8 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
         sailing[3] = "Your boat breaks and you are only able to stay above the waves for so long before you sink and all of the air in your body departs and your vision turns black."; //restart
         sailing[4] = "You stare into his eyes and everything turns pitch black";
 
+        water = new String[]{"O", " ", " ", " ", "X"}; //Assign first row
+
         // Map symbols: ~ key, D door, @ locked door, [] table, [% fireplace, B bookshelf, S boat
         key = "~"; door = "D"; lockedDoor = "@"; table = "[]"; fireplace = "[%"; book = "B"; sail = "S";
         interactible = new String[]{key, door, lockedDoor, table, fireplace, book, sail};
@@ -285,6 +287,8 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
             break;
           }
         }
+      }else if(character.getLevel() == 2){
+        
       }
     }
 

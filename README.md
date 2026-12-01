@@ -12,7 +12,7 @@ A text adventure played in the terminal. You wake up in a cold, dim room with no
 `run.bat` compiles the game for you. To compile it yourself, run this from the project folder:
 
 ```
-javac -d out -sourcepath ".;stubs" Dungeon.java Player.java Story.java
+javac -d out -sourcepath ".;stubs" Dungeon.java Level1.java Player.java Story.java
 ```
 
 The compiled files go in `out/`. To start the compiled game:
@@ -56,7 +56,8 @@ There is no quit command. Press `Ctrl+C` to stop the game.
 
 | Path | Contents |
 |---|---|
-| `Dungeon.java` | Map, movement, interactions and the main game loop |
+| `Dungeon.java` | Movement, setting sail and the main game loop |
+| `Level1.java` | Level 1 map, map views and object interactions |
 | `Player.java` | Player position and inventory |
 | `Story.java` | Story text (not yet shown in the game) |
 | `stubs/` | Local stand-ins for Code.org's `org.code.theater` and `org.code.media` libraries |
