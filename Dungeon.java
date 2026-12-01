@@ -1,11 +1,20 @@
 //4-6 rooms
 
+// java.util: Scanner, ArrayList, Collections
+// org.code.*: Code.org Java Lab libraries (local stand-ins are in stubs/)
 import java.util.*;
 import org.code.theater.*;
 import org.code.media.*;
 
+// Holds the map, handles movement and interactions, and runs the game loop.
 public class Dungeon {
     // Instance variables
+    // temp: the tile hidden under the player, put back when the player moves away
+    // character: the player
+    // rooms: the whole map, indexed as rooms[y][x] (row first, then column)
+    // theVoid: set aside for the 3rd level, not used in gameplay yet
+    // interactible: every symbol that makes "Interact?" appear
+    // sailing: lines of text for the sailing sequence (only the first is used so far)
     private String temp;
     private static Player character;
     private String[][] rooms;
@@ -15,6 +24,8 @@ public class Dungeon {
     private String[] sailing;
 
       // Interactibles
+    // The map symbol for each interactible object, and one flag for each
+    // that is true while the player is directly beside it
     private String key, door, lockedDoor, table, fireplace, book, sail;
 private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, bookNear, sailNear;
 
@@ -24,7 +35,9 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
       // One shared Scanner: closing any Scanner on System.in closes it for the whole game
     private static Scanner scan = new Scanner(System.in);
 
+    // Sets up the map, the object symbols and the sailing text.
     Dungeon() {
+        // Earlier draft of the story, commented out (see Story.java)
         /*story = new String[2];
         story[0] = "You awaken in a cold, dim room, you have no memory of your life, or perhaps a past life? ";
         story[1] = "You find a key on the floor, along with gears and a lamp on the table, all of which you collect. " +
@@ -85,6 +98,7 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
         theVoid = new ArrayList<String>(); //Declare the arrayLIst for the 3rd level
         Collections.addAll(theVoid, rooms[0]); //assign 1st row of first level to 3rd level
 
+        // Sailing sequence text, in story order
         sailing = new String[5];
         sailing[0] = "You set sail on the turbulent waters";
         sailing[1] = "You see a hideous figure on the horizon and with no control you are pushed toward it by the wind and waves."; //set image to cthulu!
@@ -92,9 +106,12 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
         sailing[3] = "Your boat breaks and you are only able to stay above the waves for so long before you sink and all of the air in your body departs and your vision turns black."; //restart
         sailing[4] = "You stare into his eyes and everything turns pitch black";
 
+        // Map symbols: ~ key, D door, @ locked door, [] table, [% fireplace, B bookshelf, S boat
         key = "~"; door = "D"; lockedDoor = "@"; table = "[]"; fireplace = "[%"; book = "B"; sail = "S";
         interactible = new String[]{key, door, lockedDoor, table, fireplace, book, sail};
         keyNear = true;
+        // Map legend: x = player, {} = emptied table, w/W = water, # = boat deck.
+        // Players can only walk onto " ", "#" and "T"; every other symbol blocks movement.
         // Assign values row by row, (y,x)
             //y             //x: 0     1    2    3    4    5    6    7
         rooms[0] = new String[]{"//", "=", "=", "=", "\\","-", "-", "-"};
@@ -122,26 +139,36 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
         rooms[22]= new String[]{"|w", "#", "#", "#", "w", "w", "w", "w"};
         rooms[23]= new String[]{"|w", "w", "w", "w", "w", "w", "w", "w"};
 
+        // The player starts on an empty tile
         temp = " ";
     }
 
+    // Moves the player by incX columns and incY rows. Does not check for walls,
+    // so callers must check first. setLocation(0, 0) just draws the player on the map.
     public void setLocation(int incX, int incY) {
         int y = character.getY();
         int x = character.getX();
+        // Restore the tile the player was standing on
         rooms[y][x] = temp;
+        // Remember the destination tile before covering it with the player
         temp = rooms[y + incY][x + incX];
         rooms[y + incY][x + incX] = "x";
         character.updateLocation(x + incX, y + incY);
     }
 
+    // Prints the part of the map around the player, then updates the nearby-object flags.
+    // Only level 1 has a map, so nothing prints on other levels.
     public void toPrint() {
       //1st room - complete
       //2nd room - complete
       //door to 3rd room dysfunctional, like me
       int y = character.getY();
       int x = character.getX();
+      // The branches below are checked in order and the first match wins,
+      // so the special positions come before the general areas
       if(character.getLevel() == 1){
         if(x == 4 && y == 2){ //room 1 & 2
+          // Standing just left of the locked door: show all of rows 0-4
           for (int i = 0; i <= 4; i++) {
             for(String str : rooms[i]){
               System.out.print(str);
@@ -149,6 +176,7 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
             System.out.println();
           }
         }else if(x == 2 && y == 10){ //room 4 & 5
+          // Rows 6-9 of room 4, then rows 10-13, so row 10 prints only once
           for(int i = 6; i <= 9; i++){
             for(int t = 0; t <= 4; t++){
               System.out.print(rooms[i][t]);
@@ -171,6 +199,7 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
         }else if(x == 4 && y == 5){ //room 2 & 3, full
           //print "  ", " ", " ", " ", " " room 2 while y < 4, then print row 4, 5, & 6 in full
           for(int i = 0; i <= 3; i++){
+            // Pad the left side so room 2 lines up above room 3
             System.out.print("     ");
             for(int t = 4; t <= 7; t++){
               System.out.print(rooms[i][t]);
@@ -205,6 +234,7 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
             }
             System.out.println();
           }
+          // "_" tiles are drawn as blank space in this view
           for(int i = 7; i <= 11; i++){
             for(int t = 4; t <= 7; t++){
               if(!rooms[i][t].equals("_")){
@@ -230,6 +260,7 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
             System.out.println();
           }
         }else if(y >= 14 && y <= 17){//rows below room 5
+          // String.join prints a whole row as one line
           for(int i = 13; i <= 17; i++){
             System.out.println(String.join("", rooms[i]));
           }
@@ -239,6 +270,7 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
           }
         }
 
+        // Check each object separately so that one nearby object can't hide another
         keyNear = isNear(key);
         doorNear = isNear(door);
         lockedDoorNear = isNear(lockedDoor);
@@ -246,6 +278,7 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
         bookNear = isNear(book);
         fireplaceNear = isNear(fireplace);
         sailNear = isNear(sail);
+        // Print the prompt only once, even if several objects are nearby
         for (String str : interactible) {
           if (isNear(str)) {
             System.out.println("Interact?");
@@ -255,12 +288,15 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
       }
     }
 
+    // True if the item is directly above, below, left or right of the player (not diagonal).
     private boolean isNear(String item) {
         int y = character.getY();
         int x = character.getX();
         return rooms[y+1][x].equals(item) || rooms[y][x+1].equals(item) || rooms[y-1][x].equals(item) || rooms[y][x-1].equals(item);
     }
 
+    // Carries out one typed command: movement or an interaction. Prints "Invalid"
+    // if the command is unknown or can't be used from here.
     public void updateScreen(String input) {
         //player movement logic
         if ((input.equals("left") || input.equals("l")) && (rooms[character.getY()][character.getX()-1].equals(" ") ||
@@ -280,9 +316,12 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
                                                                  rooms[character.getY()-1][character.getX()].equals("T"))) {
             setLocation(0, -1);
         } else if (keyNear && (input.equals("collect key") || input.equals("ck"))) {
+            // Add one key and clear it from the map
             character.setKey(1);
             rooms[1][2] = " ";
+        // Each interaction below needs its object to be beside the player
         } else if(bookNear && (input.equals("investigate bookshelf") || input.equals("ib"))){
+          // Only the bookshelf to the player's right is changed when collected
           System.out.println("You find a book that you can't read, but somehow know is called \'Call of Cthulhu\'. Collect?");
           String answer = scan.nextLine();
           if (answer.equals("yes") || answer.equals("y")){
@@ -290,6 +329,7 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
             rooms[character.getY()][character.getX()+1] = "]";
           }
         } else if (doorNear && (input.equals("open door") || input.equals("od"))) { //open regular door
+            // Remove the door, checking right, left, below, then above
             if(door.equals(rooms[character.getY()][character.getX()+1]))
               rooms[character.getY()][character.getX()+1] = " ";
             else if(door.equals(rooms[character.getY()][character.getX()-1]))
@@ -299,6 +339,7 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
             else if(door.equals(rooms[character.getY()-1][character.getX()]))
               rooms[character.getY()-1][character.getX()] = " ";
         } else if (lockedDoorNear && (input.equals("open locked door"))) {
+            // Needs a key and the exact spot left of the door. Using the key removes it.
             if(character.getKeys() > 0 && character.getX() == 3 && character.getY() == 2){
               character.setKey(-1);
               rooms[2][4] = " ";
@@ -306,6 +347,8 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
                 System.out.println("The door is locked.");
             }
         } else if (tableNear && (input.equals("investigate table") || input.equals("it"))) {
+            // The player must be directly right of a table to find its item.
+            // Top table: gears
             if(rooms[1][1].equals("[]") && character.getY() == 1 && character.getX() == 2){
               System.out.println("You find a pile of gears. Collect?");
               String answer = scan.nextLine();
@@ -314,6 +357,7 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
                 rooms[1][1] = "{}";
               }
             }else if(rooms[2][1].equals("[]") && character.getY() == 2 && character.getX() == 2){
+              // Middle table: lamp
               System.out.println("You find a lit lamp. Collect?");
               String answer = scan.nextLine();
               if (answer.equals("yes") || answer.equals("y")){
@@ -321,6 +365,7 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
                 rooms[2][1] = "{}";
               }
             }else{
+              // Any other table that is still [] has nothing
               System.out.println("There is nothing on this table.");
             }
         }else if(fireplaceNear && (input.equals("investigate fireplace") || input.equals("if"))){
@@ -329,6 +374,7 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
             System.out.println("Place book?");
             String answer = scan.nextLine();
             if (answer.equals("yes") || answer.equals("y")){
+              // Use up the book, mark it on the mantel and open the passage at (2,10)
               character.setBooks(-1);
               rooms[character.getY()][0] = "[B";
               rooms[10][2] = " ";
@@ -337,6 +383,7 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
             System.out.println("There must be a book somewhere around here");
           }
         }else if(sailNear && (input.equals("set sail") || input.equals("ss"))){
+          // Print the first sailing line and move to level 2, which isn't built yet
           System.out.println(sailing[0]);
           character.nextLevel();
         }else{
@@ -344,23 +391,32 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
         }
     }
 
+    // Adds an image to the scene. The local stand-in library does not display it.
     public static void draw(String img) {
         myScene.drawImage(img, -40, 0, 550);
         myScene.pause(100);
     }
 
+    // Starts the game and repeats: draw the map, read a command, act on it.
     public static void main(String[] args) {
+      // Creating the Dungeon builds the map
       Dungeon dungeon = new Dungeon();
 
+      // Create the player. The commented-out lines are alternate starting points for testing.
       character = new Player(); //room 1
       //character = new Player(6,5, 1); //room 2
       //character = new Player(1,5,1); //room 3
       //character = new Player(1,7,1,1,true,1); //room 4
 
+      // Draw the player at the starting position
       dungeon.setLocation(0, 0);
+      // true until the scene has been played once
       boolean bool = true;
+      // Keep going until the player dies, reaches the end or quits.
+      // Nothing triggers any of these yet, so press Ctrl+C to stop.
       while (character.getAlive() && character.getEnd() == false && character.getQuit() == false) {
         if(character.getLevel() == 1){
+          // Pick the background image for the current level
           draw("StromyNightRuins.png");
         } else if(character.getLevel() == 2){
           draw("cthulhu.jpeg"); // Draw image without playing scenes yet
@@ -369,19 +425,23 @@ private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, boo
         String input = scan.nextLine();
 
         while(bool){
+          // playScenes may only be called once, so this loop runs a single time
           Theater.playScenes(myScene);
           bool = false;
         }
         /*if(rooms[character.getY()][character.getX()].equals("T")){
 
         }else*/ if (input.equals("take inventory")) {
+                // Show location and inventory
                 character.toPrint();
         } else {
+          // Everything else is handled as a movement or interaction
           dungeon.updateScreen(input);
         }
 
         }
 
+      // Ending message, depending on why the loop stopped
       if(!character.getAlive()){
       System.out.println("YOU DIED!");
       }else if(character.getEnd()){

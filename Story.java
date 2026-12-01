@@ -1,4 +1,6 @@
+// The full story, kept for reference. No other class uses it yet.
 class Story{
+  // Joined into one long String, in story order
   private static String text = "You awaken in a cold, dim room, you have no memory of your life, or perhaps a past life? " +
                                 "You find a key on the floor, along with gears and a lamp on the table, all of which you collect. " +
                                 "There's also a picture frame turned upside-down, you turn it over and see it's a picture of you and... " +
@@ -50,5 +52,6 @@ class Story{
                                 "You use the lighter to light your lamp the figure dies." +
                                 "You awaken in your own bed on a ship at sea after the nightmare";
 
+  // Placeholder, not used yet
   private static String[] stuff = {""};
 }
