@@ -120,6 +120,7 @@ public class Dungeon {
         rooms[20]= new String[]{"|w", "#", "#", "#", "w", "w", "w", "w"};
         rooms[21]= new String[]{"|w", "#", "S", "#", "w", "w", "w", "w"};
         rooms[22]= new String[]{"|w", "#", "#", "#", "w", "w", "w", "w"};
+        rooms[23]= new String[]{"|w", "w", "w", "w", "w", "w", "w", "w"};
 
         temp = " ";
     }
@@ -147,8 +148,8 @@ public class Dungeon {
             }
             System.out.println();
           }
-        }else if(x == 2 && y == 10){ //room 4, printing double x?
-          for(int i = 6; i <= 10; i++){
+        }else if(x == 2 && y == 10){ //room 4 & 5
+          for(int i = 6; i <= 9; i++){
             for(int t = 0; t <= 4; t++){
               System.out.print(rooms[i][t]);
             }
@@ -227,6 +228,14 @@ public class Dungeon {
               System.out.print(rooms[i][t]);
             }
             System.out.println();
+          }
+        }else if(y >= 14 && y <= 17){//rows below room 5
+          for(int i = 13; i <= 17; i++){
+            System.out.println(String.join("", rooms[i]));
+          }
+        }else if(y >= 18){//dock & sea
+          for(int i = 17; i <= 22; i++){
+            System.out.println(String.join("", rooms[i]));
           }
         }
 
@@ -310,6 +319,8 @@ public class Dungeon {
                 character.setHasLamp(true);
                 rooms[2][1] = "{}";
               }
+            }else{
+              System.out.println("There is nothing on this table.");
             }
         }else if(fireplaceNear && (input.equals("investigate fireplace") || input.equals("if"))){
           System.out.println("You see a fireplace and a mantel with a carving in the shape of a book.");
