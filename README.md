@@ -7,6 +7,22 @@ A text adventure played in the terminal. You wake up in a cold, dim room with no
 - Windows
 - A Java Development Kit (JDK). `run.bat` looks in `JAVA_HOME`, then your `PATH`, then the copy bundled with Android Studio.
 
+## How to compile
+
+`run.bat` compiles the game for you. To compile it yourself, run this from the project folder:
+
+```
+javac -d out -sourcepath ".;stubs" Dungeon.java Player.java Story.java
+```
+
+The compiled files go in `out/`. To start the compiled game:
+
+```
+java -cp out Dungeon
+```
+
+These two commands need `javac` and `java` on your `PATH`. If they aren't, use `run.bat` instead.
+
 ## How to run
 
 In a terminal, from the project folder:

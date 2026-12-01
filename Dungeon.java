@@ -15,8 +15,8 @@ public class Dungeon {
     private String[] sailing;
 
       // Interactibles
-    private String key, door, lockedDoor, table, fireplace, book;
-    private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, bookNear;
+    private String key, door, lockedDoor, table, fireplace, book, sail;
+private boolean keyNear, doorNear, lockedDoorNear, tableNear, fireplaceNear, bookNear, sailNear;
 
       // Global Scene Object avoids not allowed repeated playScenes() issue which would cause error
     private static Scene myScene = new Scene();
@@ -92,8 +92,8 @@ public class Dungeon {
         sailing[3] = "Your boat breaks and you are only able to stay above the waves for so long before you sink and all of the air in your body departs and your vision turns black."; //restart
         sailing[4] = "You stare into his eyes and everything turns pitch black";
 
-        key = "~"; door = "D"; lockedDoor = "@"; table = "[]"; fireplace = "[%"; book = "B";
-        interactible = new String[]{key, door, lockedDoor, table, fireplace, book};
+        key = "~"; door = "D"; lockedDoor = "@"; table = "[]"; fireplace = "[%"; book = "B"; sail = "S";
+        interactible = new String[]{key, door, lockedDoor, table, fireplace, book, sail};
         keyNear = true;
         // Assign values row by row, (y,x)
             //y             //x: 0     1    2    3    4    5    6    7
@@ -245,6 +245,7 @@ public class Dungeon {
         tableNear = isNear(table);
         bookNear = isNear(book);
         fireplaceNear = isNear(fireplace);
+        sailNear = isNear(sail);
         for (String str : interactible) {
           if (isNear(str)) {
             System.out.println("Interact?");
@@ -335,6 +336,9 @@ public class Dungeon {
           }else{
             System.out.println("There must be a book somewhere around here");
           }
+        }else if(sailNear && (input.equals("set sail") || input.equals("ss"))){
+          System.out.println(sailing[0]);
+          character.nextLevel();
         }else{
             System.out.println("Invalid");
         }
